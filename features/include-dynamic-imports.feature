@@ -212,3 +212,54 @@ Scenario: Dynamically import inside a ternary operator - functions
     """
   When analyzing "tsconfig.json"
   Then the result is { "unusedExports": { "a.ts": ["A_unused"],  "b.ts": ["B_unused"], "c.ts": ["C_unused"] } }
+
+Scenario: Dynamically import via await to a variable, used in a separate statement
+  Given file "a.ts" is
+    """
+    export const A = 1;
+    export const A_unused = 2;
+    """
+  And file "b.ts" is
+    """
+    async function load() {
+    const A_imported = await import('./a');
+    const a = A_imported.A;
+    const other = { A_unused: 2 };
+    console.log(other.A_unused); // This is *not* referencing a.ts
+    }
+    export const B_unused = 0;
+    """
+  When analyzing "tsconfig.json"
+  Then the result is { "unusedExports": { "b.ts": ["B_unused"], "a.ts": ["A_unused"] } }
+
+Scenario: Dynamically import via await to a top-level variable
+  Given file "a.ts" is
+    """
+    export const A = 1;
+    export const A_unused = 2;
+    """
+  And file "b.ts" is
+    """
+    const A_imported = await import('./a');
+    console.log(A_imported.A);
+    export const B_unused = 0;
+    """
+  When analyzing "tsconfig.json"
+  Then the result is { "unusedExports": { "b.ts": ["B_unused"], "a.ts": ["A_unused"] } }
+
+Scenario: Dynamically import to a promise variable, used in a separate statement
+  Given file "a.ts" is
+    """
+    export const A = 1;
+    export const A_unused = 2;
+    """
+  And file "b.ts" is
+    """
+    const promise = import('./a');
+    promise.then(({ A }) => {
+    console.log(A);
+    });
+    export const B_unused = 0;
+    """
+  When analyzing "tsconfig.json"
+  Then the result is { "unusedExports": { "b.ts": ["B_unused"], "a.ts": ["A_unused"] } }

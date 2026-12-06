@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Changed
+
+- fix: a dynamic import assigned to a variable (`const a = await import('./a')` or `const p = import('./a')`) now counts the exports used through that variable in later statements (`a.used`, `p.then(({ used }) => ...)`) - #144
+
 ## [11.0.1] - 25 Nov 2024
 
 ### Changed

@@ -236,6 +236,81 @@ const handleImportWithinExpression = (
   }
 };
 
+const unwrapAwaitAndParentheses = (expr: ts.Expression): ts.Expression => {
+  while (ts.isAwaitExpression(expr) || ts.isParenthesizedExpression(expr)) {
+    expr = expr.expression;
+  }
+  return expr;
+};
+
+const findScopeOfDeclaration = (decl: ts.VariableDeclaration): ts.Node => {
+  let scope: ts.Node = decl.parent;
+  while (
+    !ts.isBlock(scope) &&
+    !ts.isModuleBlock(scope) &&
+    !ts.isSourceFile(scope)
+  ) {
+    scope = scope.parent;
+  }
+  return scope;
+};
+
+/* Handle a dynamic import assigned to a variable, where the variable is used in other statements.
+ * Simplification: assume the variable name is unique within its scope.
+ * example:
+ * const A_imported = await import('./a');
+ * console.log(A_imported.A);
+ */
+const addImportViaVariable = (
+  decl: ts.VariableDeclaration,
+  addImport: (fw: FromWhat) => void,
+): void => {
+  if (!ts.isIdentifier(decl.name) || !decl.initializer) {
+    return;
+  }
+
+  const call = unwrapAwaitAndParentheses(decl.initializer);
+  if (
+    !ts.isCallExpression(call) ||
+    call.expression.kind !== ts.SyntaxKind.ImportKeyword ||
+    call.arguments.length === 0 ||
+    !ts.isStringLiteralLike(call.arguments[0])
+  ) {
+    return;
+  }
+
+  const variableName = decl.name.text;
+  const what: string[] = [];
+
+  const findUsages = (node: ts.Node): void => {
+    if (
+      ts.isPropertyAccessExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === variableName
+    ) {
+      // example: promise.then(({ A }) => ...)
+      if (
+        node.name.text === 'then' &&
+        ts.isCallExpression(node.parent) &&
+        node.parent.expression === node
+      ) {
+        findLambdasWithDereferencing(node.parent).forEach((w) => what.push(w));
+      } else {
+        what.push(node.name.text);
+      }
+    }
+    ts.forEachChild(node, findUsages);
+  };
+  findUsages(findScopeOfDeclaration(decl));
+
+  if (what.length > 0) {
+    addImport({
+      from: getFromText(call.arguments[0].getText()),
+      what,
+    });
+  }
+};
+
 export const addDynamicImports = (
   node: ts.Node,
   addImport: (fw: FromWhat) => void,
@@ -243,6 +318,8 @@ export const addDynamicImports = (
   const addImportsInAnyExpression = (node: ts.Node): boolean => {
     if (isWithExpression(node)) {
       handleImportWithinExpression(node, addImport); // can be a ParenthesizedExpression with a JSX element inside it
+    } else if (ts.isVariableDeclaration(node)) {
+      addImportViaVariable(node, addImport);
     }
 
     return true;
