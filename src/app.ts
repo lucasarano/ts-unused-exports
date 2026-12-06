@@ -7,6 +7,9 @@ import { TsConfig } from './types';
 import { extractOptionsFromFiles } from './argsParser';
 import parseFiles from './parser';
 
+// "Argument for '{0}' option must be: {1}."
+const INVALID_OPTION_VALUE_ERROR_CODE = 6046;
+
 const parseTsConfig = (tsconfigPath: string): TsConfig => {
   const basePath = resolve(dirname(tsconfigPath));
   tsconfigPath = resolve(tsconfigPath);
@@ -28,7 +31,13 @@ const parseTsConfig = (tsconfigPath: string): TsConfig => {
       undefined,
       tsconfigPath,
     );
-    if (result.errors.length) throw result.errors;
+    // Ignore option values this TypeScript version does not know (for example
+    // "target": "ES2023" with TypeScript 4): we only read baseUrl, paths and
+    // the file list.
+    const errors = result.errors.filter(
+      (e) => e.code !== INVALID_OPTION_VALUE_ERROR_CODE,
+    );
+    if (errors.length) throw errors;
 
     // We now use absolute paths to avoid ambiguity and to be able to delegate baseUrl resolving to TypeScript.
     // A consequence is, we cannot fall back to '.' so instead the fallback is the tsconfig dir:

@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Changed
+
+- fix: a tsconfig.json with a compiler option value unknown to the installed TypeScript version (for example `"target": "ES2023"` with TypeScript 4) no longer stops the analysis - #318
+
 ## [11.0.1] - 25 Nov 2024
 
 ### Changed
