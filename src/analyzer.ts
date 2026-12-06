@@ -153,6 +153,8 @@ const expandExportFromStarOrStarAsForFile = (
   file.exports
     .filter((ex) => ex.startsWith(prefix))
     .forEach((ex) => {
+      // Report the re-exported names at this file's 'export *' line, not at the line in the other file:
+      const exportStarLocation = fileExports.exports[ex]?.location;
       delete fileExports.exports[ex];
 
       const exports = exportMap[removeExportStarPrefix(ex)]?.exports;
@@ -163,10 +165,9 @@ const expandExportFromStarOrStarAsForFile = (
             if (!isWithAlias) {
               // Copy the exports from the imported file:
               if (!fileExports.exports[key]) {
-                const export1 = exports[key];
                 fileExports.exports[key] = {
                   usageCount: 0,
-                  location: export1.location,
+                  location: exportStarLocation || exports[key].location,
                 };
               }
               fileExports.exports[key].usageCount = 0;

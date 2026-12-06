@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Changed
+
+- fix: an unused export that comes in through `export * from` is now reported at the line of the `export *` statement, instead of the line number of the original export in the other file - #286
+
 ## [11.0.1] - 25 Nov 2024
 
 ### Changed

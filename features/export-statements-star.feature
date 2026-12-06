@@ -255,3 +255,20 @@ Scenario: export * as fromA from ./a
   When analyzing "tsconfig.json"
   Then the result is { "unusedExports": {} }
 # note A_unused is not detected - that would require parsing for all usages of the namespace
+
+Scenario: export * from ./a - unused re-export is reported at the export * line
+  Given file "a.ts" is
+    """
+    const a = 5;
+    const b = 10;
+    // This is line 3
+    export { a, b }; // This is line 4
+    """
+  And file "b.ts" is
+    """
+    // This is line 1
+    export * from './a'; // This is line 2
+    """
+  And file "c.ts" is import { a } from './b';
+  When running ts-unused-exports "tsconfig.json" --showLineNumber
+  Then the CLI result at stdout contains "b.ts[2,0]: b"
