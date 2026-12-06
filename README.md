@@ -12,6 +12,16 @@
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Z8Z13CHUI)
 
+## Features
+
+- Follows named, default and namespace imports (`import { a }`, `import a`, `import * as all`).
+- Follows re-exports: `export { a } from`, `export * from` and `export * as ns from`.
+- Follows dynamic imports (`import('./a')`, including `await import()`), in `.ts` and `.tsx` files.
+- Resolves tsconfig `baseUrl` and `paths` aliases, and imports of a directory's `index` file.
+- Optionally finds unused exports inside namespaces, files whose exports are all unused, and exports that are only used by tests (see [Usage Options](#usage-options)).
+- Lets you ignore a single export with a `// ts-unused-exports:disable-next-line` comment.
+- Can be run from the command line or used as a library.
+
 ## Installation
 
 ```

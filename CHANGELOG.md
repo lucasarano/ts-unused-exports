@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Changed
+
+- docs: add a short list of features to the README - #108
+
 ## [11.0.1] - 25 Nov 2024
 
 ### Changed
