@@ -77,3 +77,18 @@ Scenario: Import './stuff/index' TSX
   And file "stuff/a.ts" is import { a } from './index';
   When analyzing "tsconfig.json"
   Then the result is { "unusedExports": {} }
+
+Scenario: Re-export of a default import from a folder index
+  Given file "module/a.ts" is
+    """
+    const a = 1;
+    export default a;
+    """
+  And file "module/index.ts" is
+    """
+    import a from './a';
+    export { a };
+    """
+  And file "main.ts" is import { a } from './module';
+  When analyzing "tsconfig.json"
+  Then the result is { "unusedExports": {} }

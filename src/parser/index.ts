@@ -39,7 +39,8 @@ const cleanFilename = (pathIn: string): string => {
 const pathWithoutExtension = (pathIn: string): string => {
   const parsed = path.parse(pathIn);
 
-  if (indexCandidates.some((i) => pathIn.endsWith(i))) return parsed.dir;
+  // Use the parsed file name, since on Windows the path separator is a backslash:
+  if (indexCandidates.includes(`/${parsed.base}`)) return parsed.dir;
 
   return path.join(parsed.dir, cleanFilename(pathIn));
 };

@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Changed
+
+- fix: on Windows, imports from a folder (`import { a } from './module'`) were not matched to the folder's index file, so its exports were reported as unused - #302
+
 ## [11.0.1] - 25 Nov 2024
 
 ### Changed
