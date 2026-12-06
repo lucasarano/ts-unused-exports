@@ -1,3 +1,10 @@
+## [Unreleased]
+
+### Changed
+
+- fix: on Windows, exports of an `index.ts` file were reported as unused when it was imported by its directory name (like `../interfaces`) instead of `../interfaces/index` - #289
+- fix: an import of an index file that spells out a TypeScript extension (like `./stuff/index.ts`) now counts as a use of that file's exports - #289
+
 ## [11.0.1] - 25 Nov 2024
 
 ### Changed

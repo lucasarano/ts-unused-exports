@@ -39,7 +39,8 @@ const cleanFilename = (pathIn: string): string => {
 const pathWithoutExtension = (pathIn: string): string => {
   const parsed = path.parse(pathIn);
 
-  if (indexCandidates.some((i) => pathIn.endsWith(i))) return parsed.dir;
+  // Compare the base name, not the full path, so Windows separators also work
+  if (indexCandidates.some((i) => i === `/${parsed.base}`)) return parsed.dir;
 
   return path.join(parsed.dir, cleanFilename(pathIn));
 };

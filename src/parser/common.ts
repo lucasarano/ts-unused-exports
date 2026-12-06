@@ -13,7 +13,7 @@ const TRIM_QUOTES = /^['"](.*)['"]$/;
 export const getFromText = (moduleSpecifier: string): string =>
   moduleSpecifier
     .replace(TRIM_QUOTES, '$1')
-    .replace(/\/index(.[mc]?js)?$/, '/index'); // Do not completely remove /index as then is ambiguous between file or folder name
+    .replace(/\/index(\.([mc]?[jt]s|[jt]sx))?$/, '/index'); // Do not completely remove /index as then is ambiguous between file or folder name
 
 export const getFrom = (moduleSpecifier: ts.Expression): string =>
   getFromText(moduleSpecifier.getText());
