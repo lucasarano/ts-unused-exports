@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Changed
+
+- fix: --ignoreTestFiles matched any character before `spec` or `test` (the dots in its regex were not escaped), so files like `latest.ts` were also ignored - #323
+
 ## [11.0.1] - 25 Nov 2024
 
 ### Changed

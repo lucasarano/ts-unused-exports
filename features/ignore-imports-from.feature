@@ -19,6 +19,14 @@ Scenario: Ignoring test files
   When analyzing "tsconfig.json" with files ["--ignoreTestFiles"]
   Then the result at a.ts is ["onlyUsedInTests", "a_unused"]
 
+Scenario: Ignoring test files does not ignore files that only contain "test"
+  Given file "latest.ts" is
+    """
+    export const latest_unused = 1;
+    """
+  When analyzing "tsconfig.json" with files ["--ignoreTestFiles"]
+  Then the result at latest.ts is ["latest_unused"]
+
 Scenario: Ignoring test files via regex
   When analyzing "tsconfig.json" with files ["--ignoreFiles=a\\.test"]
   Then the result at a.ts is ["onlyUsedInTests", "a_unused"]
