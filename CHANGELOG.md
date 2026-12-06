@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Changed
+
+- chore: refresh package-lock.json with `npm audit fix` (no `--force`, package.json unchanged) to clear most of the high and critical npm audit advisories in the dev dependencies - #305
+
 ## [11.0.1] - 25 Nov 2024
 
 ### Changed
